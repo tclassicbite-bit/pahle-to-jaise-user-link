@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select your issue - Spro Deal</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f7f7f7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+        .login-container {
+            width: 100%;
+            max-width: 400px;
+            background: #ffffff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .header {
+            background-color: #007a33;
+            color: #ffffff;
+            padding: 28px 20px;
+            border-bottom-left-radius: 50% 30px;
+            border-bottom-right-radius: 50% 30px;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .header p {
+            margin: 8px 0 0;
+            font-size: 14px;
+        }
+        .form-content {
+            padding: 24px 22px 30px;
+        }
+        h2 {
+            margin: 0 0 6px;
+            color: #1f1f1f;
+            font-size: 18px;
+        }
+        .subtitle {
+            margin: 0 0 18px;
+            color: #5f6368;
+            font-size: 14px;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border: 1px solid #a8a8a8;
+            border-radius: 14px;
+            padding: 14px 16px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 15px;
+            color: #1f1f1f;
+            transition: border-color 0.15s, background-color 0.15s;
+        }
+        .option input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .option .num {
+            flex: 0 0 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #f1f1f1;
+            color: #3d3d3d;
+            font-size: 14px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .option .tick {
+            margin-left: auto;
+            color: #1b5e20;
+            font-weight: bold;
+            opacity: 0;
+        }
+        .option.selected {
+            border-color: #007a33;
+            background: #f2fff7;
+        }
+        .option.selected .num {
+            background: #007a33;
+            color: #ffffff;
+        }
+        .option.selected .tick {
+            opacity: 1;
+        }
+        .continue-btn {
+            width: 100%;
+            padding: 15px;
+            background-color: #007a33;
+            border: none;
+            border-radius: 25px;
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .continue-btn:disabled {
+            background-color: #6f6f6f;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="header">
+            <div class="logo">Spro Deal</div>
+            <p>Select your issue to continue</p>
+        </div>
+        <div class="form-content">
+            <h2>What do you need help with?</h2>
+            <p class="subtitle">Choose one option below.</p>
+            <form id="issueForm">
+                <div class="options" id="options"></div>
+                <button type="submit" class="continue-btn" id="continueBtn" disabled>Continue</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const ISSUES = [
+            { key: 'upi_link_error', label: 'UPI Link Error' },
+            { key: 'payment_pending', label: 'Payment Pending or Stuck' },
+            { key: 'transaction_failed', label: 'Transaction Failed' },
+            { key: 'fees_rates', label: 'Fees and Exchange Rates' },
+            { key: 'fast_selling', label: 'Fast Selling' }
+        ];
+
+        const optionsBox = document.getElementById('options');
+        const continueBtn = document.getElementById('continueBtn');
+        let selectedKey = null;
+
+        ISSUES.forEach(function (issue, index) {
+            const label = document.createElement('label');
+            label.className = 'option';
+            label.setAttribute('data-key', issue.key);
+            label.innerHTML =
+                '<input type="radio" name="issue" value="' + issue.key + '">' +
+                '<span class="num">' + (index + 1) + '</span>' +
+                '<span class="text"></span>' +
+                '<span class="tick">&#10003;</span>';
+            label.querySelector('.text').textContent = issue.label;
+            label.addEventListener('click', function () {
+                selectedKey = issue.key;
+                continueBtn.disabled = false;
+                Array.prototype.forEach.call(optionsBox.children, function (el) {
+                    el.classList.toggle('selected', el.getAttribute('data-key') === selectedKey);
+                });
+            });
+            optionsBox.appendChild(label);
+        });
+
+        document.getElementById('issueForm').addEventListener('submit', function (event) {
+            event.preventDefault();
+            if (!selectedKey) {
+                return;
+            }
+            const issue = ISSUES.filter(function (item) { return item.key === selectedKey; })[0];
+            sessionStorage.setItem('sproIssue', JSON.stringify(issue));
+            window.location.href = 'pin.html';
+        });
+    </script>
+</body>
+</html>

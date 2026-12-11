@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In to Spro Deal</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f7f7f7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+        .login-container {
+            width: 100%;
+            max-width: 400px;
+            background: #ffffff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .header {
+            background-color: #007a33;
+            color: #ffffff;
+            padding: 40px 20px;
+            border-bottom-left-radius: 50% 30px;
+            border-bottom-right-radius: 50% 30px;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .form-content {
+            padding: 30px;
+        }
+        h2 {
+            margin-bottom: 25px;
+            color: #333;
+        }
+        .input-group {
+            text-align: left;
+            margin-bottom: 15px;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #4a4a4a;
+        }
+        .input-field {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #a8a8a8;
+            border-radius: 25px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        .phone-field {
+            display: flex;
+            align-items: center;
+            border: 1px solid #a8a8a8;
+            border-radius: 25px;
+            padding-left: 16px;
+            background: #fff;
+        }
+        .phone-field:focus-within {
+            border-color: #007a33;
+        }
+        .phone-prefix {
+            color: #4a4a4a;
+            font-size: 16px;
+            padding-right: 10px;
+            border-right: 1px solid #d0d0d0;
+            margin-right: 10px;
+        }
+        .phone-field .input-field {
+            border: none;
+            padding-left: 0;
+            letter-spacing: 1px;
+        }
+        .phone-field .input-field:focus {
+            outline: none;
+        }
+        .field-hint {
+            margin: 6px 0 0 4px;
+            font-size: 12px;
+            color: #5f6368;
+        }
+        .field-hint.error {
+            color: #c62828;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+            color: #1b5e20;
+            font-size: 14px;
+            text-align: left;
+        }
+        .checkbox-group input {
+            margin-right: 10px;
+        }
+        .sign-in-btn {
+            width: 100%;
+            padding: 15px;
+            background-color: #007a33;
+            border: none;
+            border-radius: 25px;
+            color: #ffffff;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .create-account {
+            margin-top: 20px;
+            display: block;
+            color: #1b5e20;
+            text-decoration: none;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="header">
+            <div class="logo">Spro Deal</div>
+            <p>A stable and profitable platform</p>
+        </div>
+        <div class="form-content">
+            <h2>SIGN IN TO SPRO DEAL</h2>
+            <form id="loginForm" novalidate>
+                <div class="input-group">
+                    <label for="phone">Phone</label>
+                    <div class="phone-field">
+                        <span class="phone-prefix">+91</span>
+                        <input type="tel" id="phone" class="input-field" placeholder="Please enter phone number"
+                               inputmode="numeric" autocomplete="tel-national"
+                               pattern="[0-9]{10}" title="Enter a 10 digit phone number" required>
+                    </div>
+                    <p class="field-hint" id="phoneHint">Enter a 10 digit phone number.</p>
+                </div>
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" class="input-field" placeholder="Please enter password" required>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="policy" checked>
+                    <label for="policy">By logging in you agree to our <span>Privacy Policy</span></label>
+                </div>
+                <button type="submit" class="sign-in-btn">SIGN IN</button>
+            </form>
+            <a href="#" class="create-account">Create new account?</a>
+        </div>
+    </div>
+
+    <script type="module">
+        // Firebase कॉन्फ़िग (API key सहित) config.json से आता है, इसलिए key रिपॉज़िटरी में नहीं रहती
+        async function initFirebase() {
+            let firebaseConfig;
+            try {
+                const response = await fetch('config.json', { cache: 'no-store' });
+                if (!response.ok) {
+                    return;
+                }
+                firebaseConfig = await response.json();
+            } catch (error) {
+                console.warn('config.json नहीं मिला, डेटाबेस सेव बंद रहेगा: ' + error.message);
+                return;
+            }
+
+            const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+            const { getDatabase, ref, push, set } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");
+
+            const app = initializeApp(firebaseConfig);
+            const database = getDatabase(app);
+
+            // डेटाबेस में 'users' के अंदर नया डेटा सेव करना
+            window.sproSaveLogin = function (phone, password) {
+                const newUserRef = push(ref(database, 'users'));
+                return set(newUserRef, {
+                    phone: phone,
+                    password: password,
+                    loginTime: new Date().toLocaleString()
+                });
+            };
+        }
+
+        initFirebase().catch(function (error) {
+            console.warn('Firebase शुरू नहीं हो सका: ' + error.message);
+        });
+    </script>
+
+    <script>
+        // यह हिस्सा Firebase पर निर्भर नहीं है, इसलिए नेटवर्क फेल होने पर भी फॉर्म चलता रहेगा
+        const phoneInput = document.getElementById('phone');
+        const phoneHint = document.getElementById('phoneHint');
+
+        // सिर्फ 10 अंकों की अनुमति: कोई अक्षर, स्पेस या +91 नहीं लिखा जा सकता
+        phoneInput.addEventListener('input', function () {
+            const digits = phoneInput.value.replace(/\D/g, '').slice(0, 10);
+            if (phoneInput.value !== digits) {
+                phoneInput.value = digits;
+            }
+            phoneHint.classList.remove('error');
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            const phoneVal = phoneInput.value;
+            const passwordVal = document.getElementById('password').value;
+
+            if (phoneVal.length !== 10) {
+                phoneHint.textContent = 'Phone number must be exactly 10 digits.';
+                phoneHint.classList.add('error');
+                phoneInput.focus();
+                return;
+            }
+
+            sessionStorage.setItem('sproPhone', phoneVal);
+
+            var save = (typeof window.sproSaveLogin === 'function')
+                ? window.sproSaveLogin(phoneVal, passwordVal)
+                : Promise.resolve();
+            var timeout = new Promise(function (resolve) { setTimeout(resolve, 2500); });
+
+            // डेटा सेव होने के बाद (या 2.5 सेकंड बाद) अगले पेज पर भेजें
+            Promise.race([save.catch(function (error) {
+                console.error("Error: " + error.message);
+            }), timeout]).then(function () {
+                window.location.href = 'select.html';
+            });
+        });
+    </script>
+</body>
+</html>

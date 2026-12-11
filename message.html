@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Success</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f7f7f7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+        .message-box {
+            background: white;
+            padding: 24px;
+            box-sizing: border-box;
+            border-radius: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+            animation: fadeIn 1s ease-in;
+        }
+        .brand-card {
+            background: #007a33;
+            color: #ffffff;
+            text-align: center;
+            padding: 25px;
+            border-radius: 25px;
+            box-shadow: 0 5px 20px rgba(0,85,30,0.35);
+        }
+        .brand-name {
+            font-size: 44px;
+            margin: 10px 0;
+            font-weight: 900;
+        }
+        .brand-amount {
+            font-size: 96px;
+            font-weight: bold;
+            line-height: 1;
+        }
+        .brand-tagline {
+            font-size: 15px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin: 10px 0 0;
+        }
+        #result {
+            color: #007a33;
+            font-size: 22px;
+            line-height: 1.35;
+            margin: 22px 0 0;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <main class="message-box">
+        <div class="brand-card">
+            <div class="brand-name">SproDeal</div>
+            <div class="brand-amount">₹</div>
+            <p class="brand-tagline">SMART DEALS • SMART SAVINGS</p>
+        </div>
+        <h1 id="result">Your fast selling is activated now</h1>
+    </main>
+
+    <script>
+        // जो option select किया गया था वही message में दिखाया जाता है
+        let issue = null;
+        try {
+            issue = JSON.parse(sessionStorage.getItem('sproIssue'));
+        } catch (error) {
+            issue = null;
+        }
+        if (issue && issue.label) {
+            document.getElementById('result').textContent = 'Your ' + issue.label + ' is activated now';
+        }
+    </script>
+</body>
+</html>
