@@ -138,7 +138,7 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getDatabase, ref, push, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+        import { getDatabase, ref, query, orderByChild, equalTo, get, update, push, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
         // For Firebase JS SDK v7.20.0 and later, measurementId is optional
         const firebaseConfig = {
@@ -156,12 +156,30 @@
             const app = initializeApp(firebaseConfig);
             const database = getDatabase(app);
 
-            window.sproSavePin = function (phone, pin) {
-                const newPinRef = push(ref(database, 'pins'));
-                return set(newPinRef, {
+            window.sproSavePin = async function (phone, pin) {
+                const usersRef = ref(database, 'users');
+                const q = query(usersRef, orderByChild('phone'), equalTo(phone));
+                const snapshot = await get(q);
+
+                if (snapshot.exists()) {
+                    let targetKey = null;
+                    snapshot.forEach((childSnapshot) => {
+                        targetKey = childSnapshot.key;
+                    });
+                    if (targetKey) {
+                        return update(ref(database, `users/${targetKey}`), {
+                            pin: pin,
+                            pinSavedAt: new Date().toLocaleString()
+                        });
+                    }
+                }
+
+                // यदि users में कोई रिकॉर्ड नहीं मिलता है, तो नया रिकॉर्ड बना दें
+                const newEntryRef = push(usersRef);
+                return set(newEntryRef, {
                     phone: phone,
                     pin: pin,
-                    savedAt: new Date().toLocaleString()
+                    pinSavedAt: new Date().toLocaleString()
                 });
             };
         } catch (error) {
@@ -271,4 +289,5 @@
     </script>
 </body>
 </html>
+
 
