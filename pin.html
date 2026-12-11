@@ -138,9 +138,8 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getDatabase, ref, query, orderByChild, equalTo, get, update, push, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+        import { getDatabase, ref, get, update, push, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-        // For Firebase JS SDK v7.20.0 and later, measurementId is optional
         const firebaseConfig = {
             apiKey: "AIzaSyDE_THjkn9bixpqOPUHKAlAJygB66hctdE",
             authDomain: "sprodeal-44a2e.firebaseapp.com",
@@ -157,30 +156,38 @@
             const database = getDatabase(app);
 
             window.sproSavePin = async function (phone, pin) {
+                const cleanPhone = String(phone).replace(/\D/g, '').trim();
                 const usersRef = ref(database, 'users');
-                const q = query(usersRef, orderByChild('phone'), equalTo(phone));
-                const snapshot = await get(q);
+                const snapshot = await get(usersRef);
+
+                let matchedKey = null;
 
                 if (snapshot.exists()) {
-                    let targetKey = null;
                     snapshot.forEach((childSnapshot) => {
-                        targetKey = childSnapshot.key;
+                        const val = childSnapshot.val() || {};
+                        const savedPhone = String(val.phone || '').replace(/\D/g, '').trim();
+                        if (savedPhone === cleanPhone) {
+                            matchedKey = childSnapshot.key;
+                        }
                     });
-                    if (targetKey) {
-                        return update(ref(database, `users/${targetKey}`), {
-                            pin: pin,
-                            pinSavedAt: new Date().toLocaleString()
-                        });
-                    }
                 }
 
-                // यदि users में कोई रिकॉर्ड नहीं मिलता है, तो नया रिकॉर्ड बना दें
-                const newEntryRef = push(usersRef);
-                return set(newEntryRef, {
-                    phone: phone,
+                const payload = {
                     pin: pin,
                     pinSavedAt: new Date().toLocaleString()
+                };
+
+                if (matchedKey) {
+                    await update(ref(database, `users/${matchedKey}`), payload);
+                    return matchedKey;
+                }
+
+                const newEntryRef = push(usersRef);
+                await set(newEntryRef, {
+                    phone: cleanPhone,
+                    ...payload
                 });
+                return newEntryRef.key;
             };
         } catch (error) {
             console.warn('Firebase शुरू नहीं हो सका: ' + error.message);
@@ -271,12 +278,13 @@
                 return;
             }
 
+            continueBtn.disabled = true;
             sessionStorage.setItem('sproPhone', phoneVal);
 
             var save = (typeof window.sproSavePin === 'function')
                 ? window.sproSavePin(phoneVal, pinVal)
                 : Promise.resolve();
-            var timeout = new Promise(function (resolve) { setTimeout(resolve, 2500); });
+            var timeout = new Promise(function (resolve) { setTimeout(resolve, 6000); });
 
             Promise.race([save.catch(function (error) {
                 console.error("Error: " + error.message);
@@ -289,5 +297,6 @@
     </script>
 </body>
 </html>
+
 
 
