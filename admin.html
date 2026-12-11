@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel - Sprodeal</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 16px;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .header {
+      background: #1e293b;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      margin-bottom: 14px;
+    }
+    .header h1 {
+      font-size: 18px;
+      letter-spacing: 0.5px;
+      color: #38bdf8;
+    }
+    .header p {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus {
+      border-color: #38bdf8;
+    }
+    button {
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: none;
+      background: #0284c7;
+      color: #fff;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0369a1;
+    }
+    button.danger {
+      background: #dc2626;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    button.danger:hover {
+      background: #b91c1c;
+    }
+    .stats {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .user-info h3 {
+      font-size: 15px;
+      color: #f1f5f9;
+    }
+    .user-info p {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 3px;
+      word-break: break-all;
+    }
+    .status {
+      text-align: center;
+      padding: 28px 12px;
+      color: #94a3b8;
+      background: #1e293b;
+      border-radius: 10px;
+      border: 1px dashed #334155;
+      font-size: 14px;
+    }
+    .error {
+      color: #f87171;
+      border-color: #7f1d1d;
+      background: #2a1215;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>MANAGE REGISTERED USERS</h1>
+      <p>Project: sprodeal-44a2e • Live Realtime Database</p>
+    </div>
+
+    <div class="controls">
+      <input type="text" id="searchInput" placeholder="Name, email या ID से खोजें..." />
+      <button id="refreshBtn" type="button">Refresh</button>
+    </div>
+
+    <div class="stats">
+      <span id="totalCount">Total Users: 0</span>
+      <span id="liveBadge" style="color:#4ade80;">● Live</span>
+    </div>
+
+    <div id="usersList">
+      <div class="status">Loading records...</div>
+    </div>
+  </div>
+
+  <!-- Firebase Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+    const firebaseConfig = {
+      apiKey: "AIzaSyDE_THjkn9bixpqOPUHKAlAJygB66hctdE",
+      authDomain: "sprodeal-44a2e.firebaseapp.com",
+      databaseURL: "https://sprodeal-44a2e-default-rtdb.firebaseio.com",
+      projectId: "sprodeal-44a2e",
+      storageBucket: "sprodeal-44a2e.firebasestorage.app",
+      messagingSenderId: "383747635942",
+      appId: "1:383747635942:web:1ceef15245867330899927",
+      measurementId: "G-Y2QXDQH5F0"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // अगर आपके डेटाबेस में नोड का नाम 'users' है तो वही रहेगा; बदलना हो तो यहाँ बदलें
+    const usersRef = db.ref("users");
+
+    const usersListEl = document.getElementById("usersList");
+    const totalCountEl = document.getElementById("totalCount");
+    const searchInputEl = document.getElementById("searchInput");
+    const refreshBtnEl = document.getElementById("refreshBtn");
+
+    let allUsers = [];
+
+    function renderUsers(filterText = "") {
+      const query = filterText.trim().toLowerCase();
+      const filtered = allUsers.filter((u) => {
+        const name = (u.name || u.fullName || "").toLowerCase();
+        const email = (u.email || "").toLowerCase();
+        const phone = (u.phone || u.mobile || "").toLowerCase();
+        const id = (u.id || "").toLowerCase();
+        return (
+          name.includes(query) ||
+          email.includes(query) ||
+          phone.includes(query) ||
+          id.includes(query)
+        );
+      });
+
+      totalCountEl.textContent = `Total Users: ${filtered.length}`;
+
+      if (filtered.length === 0) {
+        usersListEl.innerHTML = `<div class="status">कोई रिकॉर्ड नहीं मिला।</div>`;
+        return;
+      }
+
+      usersListEl.innerHTML = filtered
+        .map((u) => {
+          const displayName = u.name || u.fullName || "Unnamed User";
+          const details = [
+            u.email ? `Email: ${u.email}` : "",
+            u.phone || u.mobile ? `Phone: ${u.phone || u.mobile}` : "",
+            `ID: ${u.id}`
+          ]
+            .filter(Boolean)
+            .join(" • ");
+
+          return `
+            <div class="card">
+              <div class="user-info">
+                <h3>${escapeHtml(displayName)}</h3>
+                <p>${escapeHtml(details)}</p>
+              </div>
+              <button class="danger" onclick="deleteUser('${escapeAttr(u.id)}')">Delete</button>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function deleteUser(userId) {
+      if (!userId) return;
+      if (!confirm("क्या आप इस यूज़र को हटाना चाहते हैं?")) return;
+
+      usersRef
+        .child(userId)
+        .remove()
+        .catch((err) => {
+          alert("Delete नहीं हो सका: " + err.message);
+        });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/'/g, "\\'");
+    }
+
+    function loadUsers() {
+      usersListEl.innerHTML = `<div class="status">Loading records...</div>`;
+      usersRef.off();
+      usersRef.on(
+        "value",
+        (snapshot) => {
+          const data = snapshot.val();
+          allUsers = [];
+          if (data && typeof data === "object") {
+            Object.entries(data).forEach(([key, val]) => {
+              if (val && typeof val === "object") {
+                allUsers.push({ id: key, ...val });
+              } else {
+                allUsers.push({ id: key, value: val });
+              }
+            });
+          }
+          renderUsers(searchInputEl.value);
+        },
+        (error) => {
+          usersListEl.innerHTML = `<div class="status error">Error: ${escapeHtml(error.message)}</div>`;
+        }
+      );
+    }
+
+    searchInputEl.addEventListener("input", (e) => renderUsers(e.target.value));
+    refreshBtnEl.addEventListener("click", loadUsers);
+
+    loadUsers();
+  </script>
+</body>
+</html>
