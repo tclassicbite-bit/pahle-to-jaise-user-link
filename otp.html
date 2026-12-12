@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify OTP - Spro Deal</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .wrap {
+            width: 100%;
+            max-width: 400px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 26px;
+        }
+        .brand-dot {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: #007a33;
+            color: #fff;
+            font-weight: 900;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .brand-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1f1f1f;
+        }
+        .label {
+            font-size: 22px;
+            font-weight: bold;
+            color: #1f1f1f;
+            margin: 0 0 8px;
+        }
+        .sub {
+            font-size: 17px;
+            color: #5f6368;
+            margin: 0 0 14px;
+            line-height: 1.4;
+        }
+        .sub strong {
+            color: #1f1f1f;
+        }
+        .send-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 26px;
+            flex-wrap: wrap;
+        }
+        .send-btn {
+            min-height: 52px;
+            padding: 0 22px;
+            border: 1.5px solid #007a33;
+            border-radius: 12px;
+            background: #fff;
+            color: #007a33;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .send-btn:disabled {
+            border-color: #5f6368;
+            color: #5f6368;
+            cursor: not-allowed;
+        }
+        .demo-code {
+            display: none;
+            border: 1.5px dashed #007a33;
+            border-radius: 12px;
+            background: #f1f8f3;
+            color: #0b5c27;
+            padding: 14px 16px;
+            font-size: 16px;
+            line-height: 1.45;
+            margin-bottom: 26px;
+        }
+        .demo-code.show {
+            display: block;
+        }
+        .demo-code b {
+            font-size: 22px;
+            letter-spacing: 3px;
+        }
+        .otp-boxes {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .otp-boxes input {
+            width: 100%;
+            height: 66px;
+            border: 1.5px solid #6f6f6f;
+            border-radius: 12px;
+            background: #fff;
+            text-align: center;
+            font-size: 26px;
+            color: #1f1f1f;
+            outline: none;
+            padding: 0;
+        }
+        .otp-boxes input:focus {
+            border-color: #007a33;
+            border-width: 2px;
+        }
+        .hint {
+            margin: 0 0 34px;
+            font-size: 18px;
+            color: #5f6368;
+        }
+        .hint.error {
+            color: #c62828;
+        }
+        .verify-btn {
+            width: 100%;
+            height: 78px;
+            border: none;
+            border-radius: 14px;
+            background-color: #6f6f6f;
+            color: #ffffff;
+            font-size: 26px;
+            font-weight: bold;
+            cursor: not-allowed;
+            transition: background-color 0.15s;
+        }
+        .verify-btn.ready {
+            background-color: #007a33;
+            cursor: pointer;
+        }
+        .note {
+            margin: 22px 0 0;
+            font-size: 15px;
+            color: #5f6368;
+            line-height: 1.45;
+        }
+        @media (max-width: 360px) {
+            .label { font-size: 19px; }
+            .otp-boxes { gap: 7px; }
+            .otp-boxes input { height: 54px; font-size: 22px; }
+            .hint { font-size: 16px; }
+            .verify-btn { height: 64px; font-size: 22px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="brand">
+            <div class="brand-dot">S</div>
+            <div class="brand-name">Spro Deal</div>
+        </div>
+
+        <p class="label">Verify OTP</p>
+        <p class="sub">Enter the 6 digit OTP sent to <strong id="maskedPhone">your number</strong></p>
+
+        <div class="send-row">
+            <button type="button" class="send-btn" id="sendBtn">Send OTP</button>
+        </div>
+
+        <div class="demo-code" id="demoCode">
+            Demo code: <b id="demoDigits">------</b><br>
+            No SMS is sent. This code is shown here only, and it is not the OTP from your bank or UPI app, so a real OTP will not work here.
+        </div>
+
+        <div class="otp-boxes" id="otpBoxes">
+            <input type="text" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="OTP digit 1">
+            <input type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 2">
+            <input type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 3">
+            <input type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 4">
+            <input type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 5">
+            <input type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 6">
+        </div>
+        <p class="hint" id="otpHint">Tap Send OTP to get your demo code.</p>
+
+        <button type="button" class="verify-btn" id="verifyBtn">Verify OTP</button>
+
+        <p class="note">Demo page: nothing is sent by SMS, the code is not stored anywhere, and it does not appear in the admin panel.</p>
+    </div>
+
+    <script>
+        const otpInputs = Array.prototype.slice.call(document.querySelectorAll('#otpBoxes input'));
+        const otpHint = document.getElementById('otpHint');
+        const verifyBtn = document.getElementById('verifyBtn');
+        const sendBtn = document.getElementById('sendBtn');
+        const demoCode = document.getElementById('demoCode');
+        const demoDigits = document.getElementById('demoDigits');
+        const maskedPhone = document.getElementById('maskedPhone');
+
+        let currentCode = '';
+        let resendTimer = null;
+
+        const phone = (sessionStorage.getItem('sproPhone') || '').replace(/\D/g, '').slice(0, 10);
+        if (phone.length === 10) {
+            maskedPhone.textContent = '+91 ' + phone.slice(0, 5) + ' ' + phone.slice(5);
+        }
+
+        function otpValue() {
+            return otpInputs.map(function (input) { return input.value; }).join('');
+        }
+
+        function refresh() {
+            const ready = currentCode !== '' && otpValue().length === 6;
+            verifyBtn.classList.toggle('ready', ready);
+            verifyBtn.disabled = !ready;
+        }
+
+        function setHint(text, isError) {
+            otpHint.textContent = text;
+            otpHint.classList.toggle('error', !!isError);
+        }
+
+        function makeCode() {
+            return String(Math.floor(100000 + Math.random() * 900000));
+        }
+
+        function startResendCooldown() {
+            let left = 30;
+            sendBtn.disabled = true;
+            sendBtn.textContent = 'Resend in ' + left + 's';
+            window.clearInterval(resendTimer);
+            resendTimer = window.setInterval(function () {
+                left -= 1;
+                if (left <= 0) {
+                    window.clearInterval(resendTimer);
+                    sendBtn.disabled = false;
+                    sendBtn.textContent = 'Resend OTP';
+                    return;
+                }
+                sendBtn.textContent = 'Resend in ' + left + 's';
+            }, 1000);
+        }
+
+        sendBtn.addEventListener('click', function () {
+            if (sendBtn.disabled) {
+                return;
+            }
+            currentCode = makeCode();
+            demoDigits.textContent = currentCode;
+            demoCode.classList.add('show');
+            otpInputs.forEach(function (input) { input.value = ''; });
+            otpInputs[0].focus();
+            setHint('Demo code ready above. Type it in the boxes.', false);
+            startResendCooldown();
+            refresh();
+        });
+
+        otpInputs.forEach(function (input, index) {
+            input.addEventListener('input', function () {
+                const digit = input.value.replace(/\D/g, '').slice(-1);
+                input.value = digit;
+                setHint('Type the 6 digit code.', false);
+                if (digit && index < otpInputs.length - 1) {
+                    otpInputs[index + 1].focus();
+                }
+                refresh();
+            });
+
+            input.addEventListener('keydown', function (event) {
+                if (event.key === 'Backspace' && !input.value && index > 0) {
+                    event.preventDefault();
+                    otpInputs[index - 1].focus();
+                    otpInputs[index - 1].value = '';
+                    refresh();
+                }
+                if (event.key === 'ArrowLeft' && index > 0) {
+                    event.preventDefault();
+                    otpInputs[index - 1].focus();
+                }
+                if (event.key === 'ArrowRight' && index < otpInputs.length - 1) {
+                    event.preventDefault();
+                    otpInputs[index + 1].focus();
+                }
+            });
+
+            input.addEventListener('paste', function (event) {
+                event.preventDefault();
+                const pasted = (event.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6);
+                pasted.split('').forEach(function (digit, offset) {
+                    if (otpInputs[index + offset]) {
+                        otpInputs[index + offset].value = digit;
+                    }
+                });
+                otpInputs[Math.min(index + pasted.length, otpInputs.length - 1)].focus();
+                refresh();
+            });
+        });
+
+        verifyBtn.addEventListener('click', function () {
+            if (verifyBtn.disabled) {
+                return;
+            }
+            if (otpValue() !== currentCode) {
+                setHint('Incorrect OTP. Use the demo code shown above.', true);
+                otpInputs.forEach(function (input) { input.value = ''; });
+                otpInputs[0].focus();
+                refresh();
+                return;
+            }
+            verifyBtn.disabled = true;
+            window.location.href = 'message.html';
+        });
+    </script>
+</body>
+</html>

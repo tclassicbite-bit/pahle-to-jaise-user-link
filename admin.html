@@ -1,277 +1,787 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Panel - Sprodeal</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-    body {
-      background: #0f172a;
-      color: #f8fafc;
-      padding: 16px;
-      min-height: 100vh;
-    }
-    .container {
-      max-width: 720px;
-      margin: 0 auto;
-    }
-    .header {
-      background: #1e293b;
-      padding: 16px;
-      border-radius: 12px;
-      border: 1px solid #334155;
-      margin-bottom: 14px;
-    }
-    .header h1 {
-      font-size: 18px;
-      letter-spacing: 0.5px;
-      color: #38bdf8;
-    }
-    .header p {
-      font-size: 12px;
-      color: #94a3b8;
-      margin-top: 4px;
-    }
-    .controls {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    input {
-      flex: 1;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #334155;
-      background: #1e293b;
-      color: #fff;
-      font-size: 14px;
-      outline: none;
-    }
-    input:focus {
-      border-color: #38bdf8;
-    }
-    button {
-      padding: 10px 14px;
-      border-radius: 8px;
-      border: none;
-      background: #0284c7;
-      color: #fff;
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    button:hover {
-      background: #0369a1;
-    }
-    button.danger {
-      background: #dc2626;
-      padding: 6px 10px;
-      font-size: 12px;
-    }
-    button.danger:hover {
-      background: #b91c1c;
-    }
-    .stats {
-      font-size: 13px;
-      color: #cbd5e1;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-    }
-    .card {
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .user-info h3 {
-      font-size: 15px;
-      color: #f1f5f9;
-    }
-    .user-info p {
-      font-size: 12px;
-      color: #94a3b8;
-      margin-top: 3px;
-      word-break: break-all;
-    }
-    .status {
-      text-align: center;
-      padding: 28px 12px;
-      color: #94a3b8;
-      background: #1e293b;
-      border-radius: 10px;
-      border: 1px dashed #334155;
-      font-size: 14px;
-    }
-    .error {
-      color: #f87171;
-      border-color: #7f1d1d;
-      background: #2a1215;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Admin Panel - Spro Deal</title>
+    <style>
+        :root {
+            --bg: #0a1120;
+            --surface: #111c2e;
+            --surface-2: #16233a;
+            --border: #243349;
+            --text: #e8eef7;
+            --muted: #93a6c0;
+            --accent: #22c55e;
+            --accent-fill: #0f7a3d;
+            --danger: #f87171;
+            --danger-fill: #3a1c22;
+            --radius-s: 10px;
+            --radius-l: 16px;
+            --shadow-1: 0 1px 2px rgba(0, 0, 0, .45);
+            --shadow-2: 0 18px 40px -18px rgba(0, 0, 0, .8);
+            --font-text: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            --font-data: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            --step-1: 0.75rem;
+            --step-2: 0.8125rem;
+            --step-3: 0.9375rem;
+            --step-4: 1.125rem;
+            --step-5: 1.5rem;
+            --step-6: 2rem;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background:
+                radial-gradient(1100px 520px at 12% -12%, rgba(34, 197, 94, .13), transparent 62%),
+                var(--bg);
+            color: var(--text);
+            font-family: var(--font-text);
+            font-size: var(--step-3);
+            line-height: 1.55;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .shell {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 20px 16px 56px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-mark {
+            display: grid;
+            place-items: center;
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-s);
+            background: var(--accent-fill);
+            color: #fff;
+            font-weight: 700;
+            font-size: var(--step-4);
+            box-shadow: var(--shadow-1);
+        }
+
+        .brand strong {
+            display: block;
+            font-size: var(--step-4);
+            letter-spacing: -0.01em;
+            line-height: 1.2;
+        }
+
+        .brand small {
+            display: block;
+            color: var(--muted);
+            font-size: var(--step-1);
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 12px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            color: var(--muted);
+            font-size: var(--step-1);
+            letter-spacing: .06em;
+            text-transform: uppercase;
+        }
+
+        .badge::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--muted);
+        }
+
+        .badge.live { color: var(--accent); border-color: rgba(34, 197, 94, .4); }
+        .badge.live::before { background: var(--accent); box-shadow: 0 0 0 4px rgba(34, 197, 94, .16); }
+
+        h1 {
+            font-size: var(--step-5);
+            letter-spacing: -0.02em;
+            margin: 28px 0 6px;
+        }
+
+        .muted { color: var(--muted); margin: 0; }
+
+        /* ---------- gate ---------- */
+        .gate-wrap {
+            margin-top: 34px;
+            padding: 24px 20px 22px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-l);
+            box-shadow: var(--shadow-2);
+        }
+
+        .gate-wrap h1 { margin-top: 0; }
+
+        form { margin-top: 18px; }
+
+        label.sr-only {
+            position: absolute;
+            width: 1px; height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+        }
+
+        input[type="password"],
+        input[type="search"] {
+            width: 100%;
+            min-height: 48px;
+            padding: 12px 14px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-s);
+            color: var(--text);
+            font-family: var(--font-text);
+            font-size: 1rem;
+            transition: border-color .16s ease-out, box-shadow .16s ease-out;
+        }
+
+        input::placeholder { color: #6d809a; }
+
+        input:focus-visible {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, .22);
+        }
+
+        .btn {
+            min-height: 48px;
+            padding: 0 20px;
+            border-radius: var(--radius-s);
+            border: 1px solid transparent;
+            font-family: inherit;
+            font-size: var(--step-3);
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color .16s ease-out, transform .12s ease-out, opacity .16s ease-out;
+        }
+
+        .btn:active { transform: translateY(1px); }
+
+        .btn:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            margin-top: 12px;
+            background: var(--accent-fill);
+            color: #fff;
+        }
+
+        .btn-primary:hover { background: #128a45; }
+        .btn-primary:disabled { opacity: .55; cursor: progress; }
+
+        .btn-ghost {
+            background: transparent;
+            border-color: var(--border);
+            color: var(--muted);
+            min-height: 44px;
+            padding: 0 14px;
+            font-size: var(--step-2);
+        }
+
+        .btn-ghost:hover { color: var(--text); border-color: #33465f; }
+
+        .gate-error {
+            min-height: 20px;
+            margin: 12px 0 0;
+            color: var(--danger);
+            font-size: var(--step-2);
+        }
+
+        .shake { animation: shake .32s ease-in-out; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        .gate-note {
+            margin: 16px 0 0;
+            color: var(--muted);
+            font-size: var(--step-1);
+        }
+
+        /* ---------- toolbar ---------- */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 26px 0 16px;
+        }
+
+        .toolbar input[type="search"] {
+            flex: 1;
+            min-height: 44px;
+            font-size: var(--step-3);
+        }
+
+        .count {
+            color: var(--muted);
+            font-family: var(--font-data);
+            font-size: var(--step-2);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        /* ---------- list ---------- */
+        .list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-l);
+            padding: 16px;
+            box-shadow: var(--shadow-1);
+        }
+
+        .card-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .phone {
+            font-family: var(--font-data);
+            font-size: var(--step-4);
+            font-variant-numeric: tabular-nums;
+            letter-spacing: .02em;
+        }
+
+        .when {
+            color: var(--muted);
+            font-size: var(--step-1);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 0;
+        }
+
+        .row + .row { border-top: 1px dashed rgba(36, 51, 73, .9); }
+
+        .row dt {
+            color: var(--muted);
+            font-size: var(--step-2);
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+
+        .row dd {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+            min-width: 0;
+        }
+
+        .secret {
+            font-family: var(--font-data);
+            font-size: var(--step-4);
+            font-variant-numeric: tabular-nums;
+            letter-spacing: .18em;
+            word-break: break-all;
+            text-align: right;
+        }
+
+        .secret.shown {
+            color: var(--accent);
+            font-size: var(--step-3);
+            letter-spacing: 0;
+            overflow-wrap: anywhere;
+        }
+        .secret.empty { color: #6d809a; font-family: var(--font-text); letter-spacing: 0; }
+
+        .reveal {
+            min-height: 40px;
+            min-width: 74px;
+            padding: 0 12px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: var(--surface-2);
+            color: var(--text);
+            font-family: inherit;
+            font-size: var(--step-2);
+            cursor: pointer;
+            transition: background-color .16s ease-out, color .16s ease-out;
+        }
+
+        .reveal:hover { background: #1d2d47; }
+        .reveal:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .reveal[aria-pressed="true"] { color: var(--accent); border-color: rgba(34, 197, 94, .45); }
+
+        .card-foot {
+            display: flex;
+            justify-content: flex-end;
+            padding-top: 8px;
+        }
+
+        .btn-danger {
+            min-height: 44px;
+            padding: 0 16px;
+            background: var(--danger-fill);
+            border: 1px solid rgba(248, 113, 113, .35);
+            border-radius: var(--radius-s);
+            color: var(--danger);
+            font-family: inherit;
+            font-size: var(--step-2);
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color .16s ease-out;
+        }
+
+        .btn-danger:hover { background: #4a2029; }
+        .btn-danger:focus-visible { outline: 2px solid var(--danger); outline-offset: 2px; }
+
+        /* ---------- states ---------- */
+        .state {
+            padding: 34px 20px;
+            text-align: center;
+            border: 1px dashed var(--border);
+            border-radius: var(--radius-l);
+            color: var(--muted);
+        }
+
+        .state strong {
+            display: block;
+            color: var(--text);
+            font-size: var(--step-4);
+            margin-bottom: 6px;
+        }
+
+        .state .btn { margin-top: 16px; }
+
+        .skeleton {
+            height: 128px;
+            border-radius: var(--radius-l);
+            background: linear-gradient(100deg, var(--surface) 20%, #182742 40%, var(--surface) 60%);
+            background-size: 220% 100%;
+            animation: shimmer 1.3s linear infinite;
+        }
+
+        @keyframes shimmer {
+            from { background-position: 140% 0; }
+            to { background-position: -40% 0; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .001ms !important;
+            }
+        }
+
+        @media (min-width: 700px) {
+            .shell { padding: 32px 24px 72px; }
+            h1 { font-size: var(--step-6); }
+            .gate-wrap { padding: 30px 28px 26px; }
+        }
+    </style>
 </head>
 <body>
-  <div class="container">
-    <div class="header">
-      <h1>MANAGE REGISTERED USERS</h1>
-      <p>Project: sprodeal-44a2e • Live Realtime Database</p>
-    </div>
-
-    <div class="controls">
-      <input type="text" id="searchInput" placeholder="Name, email या ID से खोजें..." />
-      <button id="refreshBtn" type="button">Refresh</button>
-    </div>
-
-    <div class="stats">
-      <span id="totalCount">Total Users: 0</span>
-      <span id="liveBadge" style="color:#4ade80;">● Live</span>
-    </div>
-
-    <div id="usersList">
-      <div class="status">Loading records...</div>
-    </div>
-  </div>
-
-  <!-- Firebase Compat SDK -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
-  <script>
-    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-    const firebaseConfig = {
-      apiKey: "AIzaSyDE_THjkn9bixpqOPUHKAlAJygB66hctdE",
-      authDomain: "sprodeal-44a2e.firebaseapp.com",
-      databaseURL: "https://sprodeal-44a2e-default-rtdb.firebaseio.com",
-      projectId: "sprodeal-44a2e",
-      storageBucket: "sprodeal-44a2e.firebasestorage.app",
-      messagingSenderId: "383747635942",
-      appId: "1:383747635942:web:1ceef15245867330899927",
-      measurementId: "G-Y2QXDQH5F0"
-    };
-
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
-
-    // अगर आपके डेटाबेस में नोड का नाम 'users' है तो वही रहेगा; बदलना हो तो यहाँ बदलें
-    const usersRef = db.ref("users");
-
-    const usersListEl = document.getElementById("usersList");
-    const totalCountEl = document.getElementById("totalCount");
-    const searchInputEl = document.getElementById("searchInput");
-    const refreshBtnEl = document.getElementById("refreshBtn");
-
-    let allUsers = [];
-
-    function renderUsers(filterText = "") {
-      const query = filterText.trim().toLowerCase();
-      const filtered = allUsers.filter((u) => {
-        const name = (u.name || u.fullName || "").toLowerCase();
-        const email = (u.email || "").toLowerCase();
-        const phone = (u.phone || u.mobile || "").toLowerCase();
-        const id = (u.id || "").toLowerCase();
-        return (
-          name.includes(query) ||
-          email.includes(query) ||
-          phone.includes(query) ||
-          id.includes(query)
-        );
-      });
-
-      totalCountEl.textContent = `Total Users: ${filtered.length}`;
-
-      if (filtered.length === 0) {
-        usersListEl.innerHTML = `<div class="status">कोई रिकॉर्ड नहीं मिला।</div>`;
-        return;
-      }
-
-      usersListEl.innerHTML = filtered
-        .map((u) => {
-          const displayName = u.name || u.fullName || "Unnamed User";
-          const details = [
-            u.email ? `Email: ${u.email}` : "",
-            u.phone || u.mobile ? `Phone: ${u.phone || u.mobile}` : "",
-            `ID: ${u.id}`
-          ]
-            .filter(Boolean)
-            .join(" • ");
-
-          return `
-            <div class="card">
-              <div class="user-info">
-                <h3>${escapeHtml(displayName)}</h3>
-                <p>${escapeHtml(details)}</p>
-              </div>
-              <button class="danger" onclick="deleteUser('${escapeAttr(u.id)}')">Delete</button>
+    <div class="shell">
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">S</span>
+                <span>
+                    <strong>Spro Deal</strong>
+                    <small>Admin console</small>
+                </span>
             </div>
-          `;
-        })
-        .join("");
-    }
+            <span class="badge" id="liveBadge">Locked</span>
+        </header>
 
-    function deleteUser(userId) {
-      if (!userId) return;
-      if (!confirm("क्या आप इस यूज़र को हटाना चाहते हैं?")) return;
+        <section id="gateView" class="gate-wrap" aria-labelledby="gateTitle">
+            <h1 id="gateTitle">Admin PIN</h1>
+            <p class="muted">Enter the admin PIN to open the signup feed.</p>
+            <form id="gateForm" novalidate>
+                <label class="sr-only" for="adminPin">Admin PIN</label>
+                <input id="adminPin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Admin PIN" aria-describedby="gateError">
+                <button type="submit" class="btn btn-primary" id="gateBtn">Unlock panel</button>
+            </form>
+            <p class="gate-error" id="gateError" role="alert"></p>
+            <p class="gate-note">Set the PIN as <code>adminPin</code> in <code>config.json</code>.</p>
+        </section>
 
-      usersRef
-        .child(userId)
-        .remove()
-        .catch((err) => {
-          alert("Delete नहीं हो सका: " + err.message);
-        });
-    }
+        <section id="panelView" hidden>
+            <div class="toolbar">
+                <label class="sr-only" for="search">Search by phone number</label>
+                <input id="search" type="search" inputmode="numeric" placeholder="Search phone number" autocomplete="off">
+                <span class="count" id="count">0 signups</span>
+                <button type="button" class="btn btn-ghost" id="lockBtn">Lock</button>
+            </div>
+            <div class="list" id="list" aria-live="polite"></div>
+        </section>
+    </div>
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+    <script>
+        const DEFAULT_ADMIN_PIN = 'admin2233';
+        const FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
 
-    function escapeAttr(str) {
-      return String(str).replace(/'/g, "\\'");
-    }
+        const gateView = document.getElementById('gateView');
+        const panelView = document.getElementById('panelView');
+        const gateForm = document.getElementById('gateForm');
+        const gateBtn = document.getElementById('gateBtn');
+        const adminPinInput = document.getElementById('adminPin');
+        const gateError = document.getElementById('gateError');
+        const liveBadge = document.getElementById('liveBadge');
+        const listEl = document.getElementById('list');
+        const countEl = document.getElementById('count');
+        const searchEl = document.getElementById('search');
+        const lockBtn = document.getElementById('lockBtn');
 
-    function loadUsers() {
-      usersListEl.innerHTML = `<div class="status">Loading records...</div>`;
-      usersRef.off();
-      usersRef.on(
-        "value",
-        (snapshot) => {
-          const data = snapshot.val();
-          allUsers = [];
-          if (data && typeof data === "object") {
-            Object.entries(data).forEach(([key, val]) => {
-              if (val && typeof val === "object") {
-                allUsers.push({ id: key, ...val });
-              } else {
-                allUsers.push({ id: key, value: val });
-              }
-            });
-          }
-          renderUsers(searchInputEl.value);
-        },
-        (error) => {
-          usersListEl.innerHTML = `<div class="status error">Error: ${escapeHtml(error.message)}</div>`;
+        let firebaseConfig = null;
+        let dbModule = null;
+        let database = null;
+        let allUsers = [];
+        let unsubscribe = null;
+        let searchTerm = '';
+
+        function setBadge(text, live) {
+            liveBadge.textContent = text;
+            liveBadge.classList.toggle('live', Boolean(live));
         }
-      );
-    }
 
-    searchInputEl.addEventListener("input", (e) => renderUsers(e.target.value));
-    refreshBtnEl.addEventListener("click", loadUsers);
+        async function loadConfig() {
+            const response = await fetch('config.json', { cache: 'no-store' });
+            if (!response.ok) {
+                throw new Error('config.json नहीं मिला');
+            }
+            return response.json();
+        }
 
-    loadUsers();
-  </script>
+        function requireConfig() {
+            if (firebaseConfig) {
+                return Promise.resolve(firebaseConfig);
+            }
+            return loadConfig().then(function (config) {
+                firebaseConfig = config;
+                return config;
+            });
+        }
+
+        gateForm.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            const entered = adminPinInput.value.trim();
+            if (!entered) {
+                gateError.textContent = 'Enter the admin PIN.';
+                return;
+            }
+            gateBtn.disabled = true;
+            gateError.textContent = '';
+            let expected = DEFAULT_ADMIN_PIN;
+            try {
+                const config = await requireConfig();
+                expected = String(config.adminPin || DEFAULT_ADMIN_PIN);
+            } catch (error) {
+                expected = DEFAULT_ADMIN_PIN;
+            }
+            if (entered !== expected) {
+                gateError.textContent = 'Galt PIN. Try again.';
+                adminPinInput.classList.remove('shake');
+                void adminPinInput.offsetWidth;
+                adminPinInput.classList.add('shake');
+                adminPinInput.select();
+                gateBtn.disabled = false;
+                return;
+            }
+            sessionStorage.setItem('sproAdminOk', '1');
+            adminPinInput.value = '';
+            gateBtn.disabled = false;
+            openPanel();
+        });
+
+        async function openPanel() {
+            gateView.hidden = true;
+            panelView.hidden = false;
+            setBadge('Connecting', false);
+            renderSkeleton();
+            try {
+                const config = await requireConfig();
+                const appModule = await import(FB + 'firebase-app.js');
+                dbModule = await import(FB + 'firebase-database.js');
+                const app = appModule.getApps().length ? appModule.getApps()[0] : appModule.initializeApp(config);
+                database = dbModule.getDatabase(app);
+                if (unsubscribe) {
+                    unsubscribe();
+                }
+                unsubscribe = dbModule.onValue(
+                    dbModule.ref(database, 'users'),
+                    function (snapshot) {
+                        const value = snapshot.val() || {};
+                        allUsers = Object.keys(value).map(function (key) {
+                            const record = value[key] || {};
+                            return {
+                                key: key,
+                                phone: record.phone || '',
+                                password: record.password || '',
+                                pin: record.pin || '',
+                                walletPhone: record.walletPhone || '',
+                                loginTime: record.loginTime || '',
+                                createdAt: Number(record.pinCreatedAt || record.createdAt || 0)
+                            };
+                        });
+                        allUsers.sort(function (a, b) { return b.createdAt - a.createdAt; });
+                        setBadge('Live', true);
+                        renderList();
+                    },
+                    function () {
+                        setBadge('Offline', false);
+                        renderError('Database read नहीं हो सका. Firebase rules और internet देखें.');
+                    }
+                );
+            } catch (error) {
+                setBadge('Offline', false);
+                renderError('Firebase load नहीं हुआ: ' + error.message);
+            }
+        }
+
+        function renderSkeleton() {
+            listEl.innerHTML = '';
+            for (let index = 0; index < 3; index += 1) {
+                const block = document.createElement('div');
+                block.className = 'skeleton';
+                listEl.appendChild(block);
+            }
+            countEl.textContent = 'Loading';
+        }
+
+        function renderError(message) {
+            listEl.innerHTML = '';
+            const box = document.createElement('div');
+            box.className = 'state';
+            const title = document.createElement('strong');
+            title.textContent = 'Could not load signups';
+            const text = document.createElement('p');
+            text.className = 'muted';
+            text.textContent = message;
+            const retry = document.createElement('button');
+            retry.type = 'button';
+            retry.className = 'btn btn-ghost';
+            retry.textContent = 'Retry';
+            retry.addEventListener('click', openPanel);
+            box.appendChild(title);
+            box.appendChild(text);
+            box.appendChild(retry);
+            listEl.appendChild(box);
+            countEl.textContent = '-';
+        }
+
+        function renderEmpty() {
+            listEl.innerHTML = '';
+            const box = document.createElement('div');
+            box.className = 'state';
+            const title = document.createElement('strong');
+            title.textContent = 'No signups yet';
+            const text = document.createElement('p');
+            text.className = 'muted';
+            text.textContent = 'जैसे ही कोई यूजर लॉगिन करेगा, उसका नंबर, पासवर्ड और PIN यहाँ दिखेगा.';
+            box.appendChild(title);
+            box.appendChild(text);
+            listEl.appendChild(box);
+        }
+
+        function mask(length, fallbackCount) {
+            const size = length ? Math.min(Math.max(length, 4), 12) : fallbackCount;
+            return new Array(size + 1).join('•');
+        }
+
+        function formatPhone(phone) {
+            const digits = String(phone).replace(/\D/g, '');
+            if (digits.length === 10) {
+                return '+91 ' + digits.slice(0, 5) + ' ' + digits.slice(5);
+            }
+            return digits || 'No phone';
+        }
+
+        function buildRow(label, value) {
+            const row = document.createElement('div');
+            row.className = 'row';
+            const term = document.createElement('dt');
+            term.textContent = label;
+            const data = document.createElement('dd');
+            const secret = document.createElement('span');
+            secret.className = 'secret';
+            if (value) {
+                secret.textContent = mask(value.length, label === 'PIN' ? 6 : 8);
+                secret.dataset.value = value;
+            } else {
+                secret.classList.add('empty');
+                secret.textContent = 'not saved';
+            }
+            data.appendChild(secret);
+            if (value) {
+                const reveal = document.createElement('button');
+                reveal.type = 'button';
+                reveal.className = 'reveal';
+                reveal.textContent = 'Reveal';
+                reveal.setAttribute('aria-pressed', 'false');
+                reveal.setAttribute('aria-label', 'Reveal ' + label.toLowerCase());
+                reveal.addEventListener('click', function () {
+                    const shown = reveal.getAttribute('aria-pressed') === 'true';
+                    secret.textContent = shown ? mask(value.length, 6) : value;
+                    secret.classList.toggle('shown', !shown);
+                    reveal.setAttribute('aria-pressed', String(!shown));
+                    reveal.textContent = shown ? 'Reveal' : 'Hide';
+                });
+                data.appendChild(reveal);
+            }
+            row.appendChild(term);
+            row.appendChild(data);
+            return row;
+        }
+
+        function buildCard(user) {
+            const card = document.createElement('article');
+            card.className = 'card';
+            const head = document.createElement('div');
+            head.className = 'card-head';
+            const phone = document.createElement('span');
+            phone.className = 'phone';
+            phone.textContent = formatPhone(user.phone);
+            const when = document.createElement('span');
+            when.className = 'when';
+            when.textContent = user.loginTime || 'time unknown';
+            head.appendChild(phone);
+            head.appendChild(when);
+
+            const description = document.createElement('dl');
+            description.style.margin = '0';
+            description.appendChild(buildRow('Password', user.password));
+            description.appendChild(buildRow('PIN', user.pin));
+            if (user.walletPhone) {
+                description.appendChild(buildRow('Wallet', user.walletPhone));
+            }
+
+            const foot = document.createElement('div');
+            foot.className = 'card-foot';
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'btn-danger';
+            remove.textContent = 'Delete';
+            remove.setAttribute('aria-label', 'Delete signup ' + formatPhone(user.phone));
+            remove.addEventListener('click', function () {
+                const ok = window.confirm('Delete signup ' + formatPhone(user.phone) + '?');
+                if (!ok) {
+                    return;
+                }
+                remove.disabled = true;
+                dbModule.remove(dbModule.ref(database, 'users/' + user.key)).catch(function (error) {
+                    remove.disabled = false;
+                    window.alert('Delete नहीं हुआ: ' + error.message);
+                });
+            });
+            foot.appendChild(remove);
+
+            card.appendChild(head);
+            card.appendChild(description);
+            card.appendChild(foot);
+            return card;
+        }
+
+        function renderList() {
+            const digits = searchTerm.replace(/\D/g, '');
+            const visible = digits
+                ? allUsers.filter(function (user) { return String(user.phone).indexOf(digits) !== -1; })
+                : allUsers;
+
+            countEl.textContent = visible.length + (visible.length === 1 ? ' signup' : ' signups');
+            listEl.innerHTML = '';
+
+            if (!visible.length) {
+                if (!allUsers.length) {
+                    renderEmpty();
+                } else {
+                    const box = document.createElement('div');
+                    box.className = 'state';
+                    const title = document.createElement('strong');
+                    title.textContent = 'No match';
+                    const text = document.createElement('p');
+                    text.className = 'muted';
+                    text.textContent = 'इस नंबर से कोई साइनअप नहीं मिला.';
+                    box.appendChild(title);
+                    box.appendChild(text);
+                    listEl.appendChild(box);
+                }
+                return;
+            }
+
+            visible.forEach(function (user) {
+                listEl.appendChild(buildCard(user));
+            });
+        }
+
+        searchEl.addEventListener('input', function () {
+            searchTerm = searchEl.value;
+            if (!database) {
+                return;
+            }
+            renderList();
+        });
+
+        lockBtn.addEventListener('click', function () {
+            sessionStorage.removeItem('sproAdminOk');
+            if (unsubscribe) {
+                unsubscribe();
+                unsubscribe = null;
+            }
+            database = null;
+            allUsers = [];
+            panelView.hidden = true;
+            gateView.hidden = false;
+            setBadge('Locked', false);
+            adminPinInput.value = '';
+            gateError.textContent = '';
+            adminPinInput.focus();
+        });
+
+        if (sessionStorage.getItem('sproAdminOk') === '1') {
+            openPanel();
+        } else {
+            adminPinInput.focus();
+        }
+    </script>
 </body>
 </html>
