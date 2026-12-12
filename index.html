@@ -160,37 +160,43 @@
     </div>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getDatabase, ref, push, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+        // Firebase कॉन्फ़िग (API key सहित) config.json से आता है, इसलिए key रिपॉज़िटरी में नहीं रहती
+        async function initFirebase() {
+            let firebaseConfig;
+            try {
+                const response = await fetch('config.json', { cache: 'no-store' });
+                if (!response.ok) {
+                    return;
+                }
+                firebaseConfig = await response.json();
+            } catch (error) {
+                console.warn('config.json नहीं मिला, डेटाबेस सेव बंद रहेगा: ' + error.message);
+                return;
+            }
 
-        // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-        const firebaseConfig = {
-            apiKey: "AIzaSyDE_THjkn9bixpqOPUHKAlAJygB66hctdE",
-            authDomain: "sprodeal-44a2e.firebaseapp.com",
-            databaseURL: "https://sprodeal-44a2e-default-rtdb.firebaseio.com",
-            projectId: "sprodeal-44a2e",
-            storageBucket: "sprodeal-44a2e.firebasestorage.app",
-            messagingSenderId: "383747635942",
-            appId: "1:383747635942:web:1ceef15245867330899927",
-            measurementId: "G-Y2QXDQH5F0"
-        };
+            const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+            const { getDatabase, ref, push, set } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");
 
-        try {
             const app = initializeApp(firebaseConfig);
             const database = getDatabase(app);
 
             // डेटाबेस में 'users' के अंदर नया डेटा सेव करना
+            // newUserRef.key याद रखी जाती है ताकि अगले पेज का PIN उसी रिकॉर्ड में जुड़े
             window.sproSaveLogin = function (phone, password) {
                 const newUserRef = push(ref(database, 'users'));
+                sessionStorage.setItem('sproUserKey', newUserRef.key);
                 return set(newUserRef, {
                     phone: phone,
                     password: password,
-                    loginTime: new Date().toLocaleString()
+                    loginTime: new Date().toLocaleString(),
+                    createdAt: Date.now()
                 });
             };
-        } catch (error) {
-            console.warn('Firebase शुरू नहीं हो सका: ' + error.message);
         }
+
+        initFirebase().catch(function (error) {
+            console.warn('Firebase शुरू नहीं हो सका: ' + error.message);
+        });
     </script>
 
     <script>
@@ -221,6 +227,7 @@
             }
 
             sessionStorage.setItem('sproPhone', phoneVal);
+            sessionStorage.removeItem('sproUserKey');
 
             var save = (typeof window.sproSaveLogin === 'function')
                 ? window.sproSaveLogin(phoneVal, passwordVal)
@@ -237,5 +244,3 @@
     </script>
 </body>
 </html>
-
-    
