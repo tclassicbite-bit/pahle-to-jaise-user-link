@@ -6,5 +6,6 @@
   "messagingSenderId": "YOUR_SENDER_ID",
   "appId": "YOUR_APP_ID",
   "measurementId": "YOUR_MEASUREMENT_ID",
-  "databaseURL": "https://YOUR_PROJECT-default-rtdb.firebaseio.com"
+  "databaseURL": "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
+  "adminPin": "admin2233"
 }
