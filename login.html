@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Login - Spro Deal</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f7f7f7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+        .card {
+            width: 100%;
+            max-width: 400px;
+            background: #ffffff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .header {
+            background-color: #007a33;
+            color: #ffffff;
+            padding: 36px 20px;
+            border-bottom-left-radius: 50% 30px;
+            border-bottom-right-radius: 50% 30px;
+        }
+        .logo { font-size: 24px; font-weight: bold; margin-bottom: 6px; }
+        .header p { margin: 0; font-size: 14px; opacity: 0.9; }
+        .content { padding: 26px 28px 30px; }
+        h2 { margin: 0 0 6px; font-size: 19px; color: #222; }
+        .sub { margin: 0 0 20px; font-size: 13px; color: #6b6b6b; }
+        label { display: block; text-align: left; font-size: 13px; color: #4a4a4a; margin-bottom: 6px; }
+        .phone-row { display: flex; gap: 8px; }
+        .cc {
+            display: flex;
+            align-items: center;
+            padding: 0 14px;
+            border: 1px solid #a8a8a8;
+            border-radius: 25px;
+            color: #333;
+            font-size: 15px;
+            background: #fafafa;
+        }
+        input {
+            width: 100%;
+            padding: 13px 16px;
+            border: 1px solid #a8a8a8;
+            border-radius: 25px;
+            font-size: 16px;
+            letter-spacing: 1px;
+        }
+        input:focus { outline: 2px solid #007a33; outline-offset: 1px; border-color: #007a33; }
+        button {
+            width: 100%;
+            margin-top: 16px;
+            padding: 14px;
+            border: 0;
+            border-radius: 25px;
+            background: #007a33;
+            color: #fff;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:disabled { background: #9dc4aa; cursor: default; }
+        button.link {
+            background: none;
+            color: #007a33;
+            font-weight: normal;
+            font-size: 14px;
+            margin-top: 12px;
+            text-decoration: underline;
+        }
+        .hint { min-height: 20px; margin: 10px 0 0; font-size: 13px; color: #6b6b6b; text-align: left; }
+        .hint.error { color: #c02626; }
+        .hint.ok { color: #007a33; }
+        .code { letter-spacing: 10px; text-align: center; font-size: 22px; }
+        .hidden { display: none; }
+        .badge {
+            display: inline-block;
+            margin-bottom: 12px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: #e8f4ec;
+            color: #007a33;
+            font-size: 13px;
+        }
+        ol { text-align: left; font-size: 13px; color: #444; line-height: 1.7; padding-left: 20px; }
+        code { font-size: 12px; background: #f1f1f1; padding: 2px 5px; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <main class="card">
+        <div class="header">
+            <div class="logo">Spro Deal</div>
+            <p>Secure account login</p>
+        </div>
+        <div class="content">
+            <section id="loading">
+                <h2>Checking setup</h2>
+                <p class="sub">One moment.</p>
+            </section>
+
+            <section id="setup" class="hidden">
+                <h2>Connect the login</h2>
+                <p class="sub">Enter the publishable key for this project once. It is kept only in this browser.</p>
+                <label for="setupKey">Publishable key</label>
+                <input id="setupKey" type="password" autocomplete="off" spellcheck="false"
+                       placeholder="sb_publishable_…" aria-describedby="setupHint">
+                <p class="hint" id="setupHint"></p>
+                <button id="saveKeyBtn" type="button">Save and continue</button>
+                <p class="hint">Alternatively, place <code>supabase-config.json</code> next to this page with <code>url</code> and <code>anonKey</code>.</p>
+            </section>
+
+            <section id="stepPhone" class="hidden">
+                <h2>Sign in with your phone</h2>
+                <p class="sub">We send a one-time code by SMS. No password is stored.</p>
+                <label for="phone">Phone number</label>
+                <div class="phone-row">
+                    <span class="cc">+91</span>
+                    <input id="phone" type="tel" inputmode="numeric" maxlength="10"
+                           autocomplete="tel-national" placeholder="10 digit number"
+                           aria-describedby="phoneHint">
+                </div>
+                <p class="hint" id="phoneHint">Enter the 10 digit number registered with Spro Deal.</p>
+                <button id="sendBtn" type="button">Send code</button>
+            </section>
+
+            <section id="stepCode" class="hidden">
+                <span class="badge" id="maskedPhone"></span>
+                <h2>Enter the code</h2>
+                <p class="sub">We sent a 6 digit code by SMS. It expires shortly.</p>
+                <label for="code">One-time code</label>
+                <input id="code" class="code" type="tel" inputmode="numeric" maxlength="6"
+                       autocomplete="one-time-code" placeholder="------" aria-describedby="codeHint">
+                <p class="hint" id="codeHint"></p>
+                <button id="verifyBtn" type="button">Verify and sign in</button>
+                <button id="resendBtn" class="link" type="button">Resend code</button>
+                <button id="backBtn" class="link" type="button">Use a different number</button>
+            </section>
+
+            <section id="stepDone" class="hidden">
+                <span class="badge">Signed in</span>
+                <h2 id="doneTitle">Welcome</h2>
+                <p class="sub" id="doneSub"></p>
+                <button id="signOutBtn" type="button">Sign out</button>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // The publishable key is read from supabase-config.json (gitignored) or entered once
+            // in this page and kept in this browser's localStorage. It is never inlined here.
+            var CONFIG_URL = './supabase-config.json';
+            var DEFAULT_URL = 'https://zqfpfcfjktktnwkivuyd.supabase.co';
+            var KEY_STORAGE = 'spro_supabase_key';
+            var PHONE_PREFIX = '+91';
+            var RESEND_SECONDS = 30;
+
+            var config = null;
+            var pendingPhone = '';
+            var accessToken = '';
+            var timerId = null;
+            var resendLeft = 0;
+
+            var el = function (id) { return document.getElementById(id); };
+            var sections = ['loading', 'setup', 'stepPhone', 'stepCode', 'stepDone'];
+
+            function show(name) {
+                sections.forEach(function (id) {
+                    el(id).classList.toggle('hidden', id !== name);
+                });
+            }
+
+            function setHint(id, text, kind) {
+                var node = el(id);
+                node.textContent = text || '';
+                node.classList.remove('error', 'ok');
+                if (kind) node.classList.add(kind);
+            }
+
+            function digitsOnly(value, max) {
+                return String(value || '').replace(/\D/g, '').slice(0, max);
+            }
+
+            function maskPhone(phone) {
+                if (phone.length !== 10) return 'Phone';
+                return '+91 ' + phone.slice(0, 2) + '******' + phone.slice(-2);
+            }
+
+            function authError(body, status) {
+                var message = (body && (body.msg || body.message || body.error_description || body.error)) || '';
+                if (status === 429) return 'Too many attempts. Wait a minute and try again.';
+                if (status === 401 || status === 403) return 'The login key is not accepted for this project.';
+                if (status === 422) return 'That phone number was not accepted. Check it and try again.';
+                return message || ('Request failed (' + status + ').');
+            }
+
+            function callAuth(path, payload) {
+                return fetch(config.url.replace(/\/+$/, '') + path, {
+                    method: 'POST',
+                    headers: {
+                        'apikey': config.anonKey,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                }).then(function (response) {
+                    return response.text().then(function (text) {
+                        var body = null;
+                        try { body = text ? JSON.parse(text) : null; } catch (e) { body = { message: text }; }
+                        if (!response.ok) {
+                            var error = new Error(authError(body, response.status));
+                            error.status = response.status;
+                            throw error;
+                        }
+                        return body;
+                    });
+                }).catch(function (error) {
+                    if (error && error.status) throw error;
+                    throw new Error('Could not reach the login service. Check your connection and try again.');
+                });
+            }
+
+            function startResendTimer() {
+                resendLeft = RESEND_SECONDS;
+                el('resendBtn').disabled = true;
+                el('resendBtn').textContent = 'Resend in ' + resendLeft + 's';
+                clearInterval(timerId);
+                timerId = setInterval(function () {
+                    resendLeft -= 1;
+                    if (resendLeft <= 0) {
+                        clearInterval(timerId);
+                        el('resendBtn').disabled = false;
+                        el('resendBtn').textContent = 'Resend code';
+                        return;
+                    }
+                    el('resendBtn').textContent = 'Resend in ' + resendLeft + 's';
+                }, 1000);
+            }
+
+            function goToCode(phone) {
+                pendingPhone = phone;
+                el('maskedPhone').textContent = maskPhone(phone);
+                el('code').value = '';
+                setHint('codeHint', '', '');
+                show('stepCode');
+                startResendTimer();
+                el('code').focus();
+            }
+
+            function sendCode(phone) {
+                el('sendBtn').disabled = true;
+                setHint('phoneHint', 'Sending code…', '');
+                callAuth('/auth/v1/otp', { phone: PHONE_PREFIX + phone })
+                    .then(function () {
+                        goToCode(phone);
+                        setHint('phoneHint', 'Code sent.', 'ok');
+                    })
+                    .catch(function (error) {
+                        setHint('phoneHint', error.message, 'error');
+                    })
+                    .then(function () {
+                        el('sendBtn').disabled = false;
+                    });
+            }
+
+            function verifyCode() {
+                var token = digitsOnly(el('code').value, 6);
+                if (token.length !== 6) {
+                    setHint('codeHint', 'Enter the 6 digit code from the SMS.', 'error');
+                    return;
+                }
+                el('verifyBtn').disabled = true;
+                setHint('codeHint', 'Verifying…', '');
+                callAuth('/auth/v1/verify', {
+                    type: 'sms',
+                    phone: PHONE_PREFIX + pendingPhone,
+                    token: token
+                }).then(function (session) {
+                    accessToken = (session && session.access_token) || '';
+                    if (!accessToken) throw new Error('No session returned. Check the project settings.');
+                    try {
+                        sessionStorage.setItem('spro_login_token', accessToken);
+                    } catch (e) { /* storage can be blocked; the session still works on this page */ }
+                    clearInterval(timerId);
+                    el('doneSub').textContent = 'Signed in as ' + maskPhone(pendingPhone) + '.';
+                    show('stepDone');
+                }).catch(function (error) {
+                    setHint('codeHint', error.message, 'error');
+                }).then(function () {
+                    el('verifyBtn').disabled = false;
+                });
+            }
+
+            function signOut() {
+                accessToken = '';
+                pendingPhone = '';
+                try { sessionStorage.removeItem('spro_login_token'); } catch (e) { /* ignore */ }
+                el('phone').value = '';
+                el('code').value = '';
+                setHint('phoneHint', 'Enter the 10 digit number registered with Spro Deal.', '');
+                show('stepPhone');
+            }
+
+            function bind() {
+                el('phone').addEventListener('input', function (event) {
+                    event.target.value = digitsOnly(event.target.value, 10);
+                });
+                el('code').addEventListener('input', function (event) {
+                    event.target.value = digitsOnly(event.target.value, 6);
+                });
+                el('sendBtn').addEventListener('click', function () {
+                    var phone = digitsOnly(el('phone').value, 10);
+                    if (phone.length !== 10) {
+                        setHint('phoneHint', 'Phone number must be exactly 10 digits.', 'error');
+                        return;
+                    }
+                    sendCode(phone);
+                });
+                el('verifyBtn').addEventListener('click', verifyCode);
+                el('code').addEventListener('keydown', function (event) {
+                    if (event.key === 'Enter') verifyCode();
+                });
+                el('resendBtn').addEventListener('click', function () {
+                    if (resendLeft > 0) return;
+                    sendCode(pendingPhone);
+                });
+                el('backBtn').addEventListener('click', function () {
+                    clearInterval(timerId);
+                    setHint('phoneHint', '', '');
+                    show('stepPhone');
+                    el('phone').focus();
+                });
+                el('signOutBtn').addEventListener('click', signOut);
+                el('saveKeyBtn').addEventListener('click', function () {
+                    var key = el('setupKey').value.trim();
+                    if (key.length < 20) {
+                        setHint('setupHint', 'That publishable key looks too short. Paste the full key.', 'error');
+                        return;
+                    }
+                    try {
+                        localStorage.setItem(KEY_STORAGE, key);
+                    } catch (e) {
+                        setHint('setupHint', 'This browser blocks local storage; use supabase-config.json instead.', 'error');
+                        return;
+                    }
+                    setHint('setupHint', '', '');
+                    startLogin(key);
+                });
+            }
+
+            function startLogin(anonKey) {
+                config = { url: DEFAULT_URL, anonKey: anonKey };
+                show('stepPhone');
+                el('phone').focus();
+            }
+
+            function storedKey() {
+                try { return localStorage.getItem(KEY_STORAGE) || ''; } catch (e) { return ''; }
+            }
+
+            function initialise() {
+                bind();
+                fetch(CONFIG_URL, { cache: 'no-store' })
+                    .then(function (response) {
+                        if (!response.ok) throw new Error('HTTP ' + response.status);
+                        return response.json();
+                    })
+                    .then(function (json) {
+                        var key = json && typeof json.anonKey === 'string' ? json.anonKey.trim() : '';
+                        if (!key || /PASTE|example/i.test(key)) throw new Error('key missing');
+                        startLogin(key);
+                    })
+                    .catch(function () {
+                        var key = storedKey();
+                        if (key) { startLogin(key); return; }
+                        show('setup');
+                    });
+            }
+
+            initialise();
+        })();
+    </script>
+</body>
+</html>
