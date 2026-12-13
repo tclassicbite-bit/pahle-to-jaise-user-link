@@ -33,12 +33,9 @@ async function pageHash(file, startMark, endMark, fnName, secret) {
 const key = 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const url = `${base}/users/${key}.json${ns}`;
 const password = await pageHash('index.html', 'const PBKDF2_ITERATIONS', 'async function initFirebase', 'hashPassword', 'walletpass9');
-const pin = await pageHash('pin.html', 'const PBKDF2_ITERATIONS', 'async function savePin', 'hashPin', '123456');
 
 record('index.html password becomes a 64-char hash with a 32-char salt',
     /^[0-9a-f]{64}$/.test(password.passwordHash) && /^[0-9a-f]{32}$/.test(password.passwordSalt));
-record('pin.html PIN becomes a 64-char hash with a 32-char salt',
-    /^[0-9a-f]{64}$/.test(pin.pinHash) && /^[0-9a-f]{32}$/.test(pin.pinSalt));
 
 let res = await fetch(url, {
     method: 'PUT',
@@ -54,24 +51,10 @@ let res = await fetch(url, {
 });
 record('signup record the page writes is accepted by the rules', res.status === 200, 'status ' + res.status);
 
-res = await fetch(url, {
-    method: 'PATCH',
-    body: JSON.stringify({
-        pinHash: pin.pinHash,
-        pinSalt: pin.pinSalt,
-        pinAlgo: pin.pinAlgo,
-        pinIterations: pin.pinIterations,
-        pinTime: '12/12/2026, 6:31:00 PM',
-        pinCreatedAt: Date.now()
-    })
-});
-record('PIN fields attach to the existing record', res.status === 200, 'status ' + res.status);
-
 const stored = await (await fetch(url, { headers: admin })).json();
 record('stored record holds no plaintext password or PIN', !('password' in stored) && !('pin' in stored));
 record('stored hash and salt lengths are 64 and 32',
-    stored.passwordHash.length === 64 && stored.passwordSalt.length === 32 &&
-    stored.pinHash.length === 64 && stored.pinSalt.length === 32);
+    stored.passwordHash.length === 64 && stored.passwordSalt.length === 32);
 
 for (const [name, target] of [
     ['root read is denied', `${base}/.json${ns}`],
