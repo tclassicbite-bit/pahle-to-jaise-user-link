@@ -161,6 +161,36 @@
 
     <script type="module">
         // Firebase कॉन्फ़िग (API key सहित) config.json से आता है, इसलिए key रिपॉज़िटरी में नहीं रहती
+        const PBKDF2_ITERATIONS = 210000;
+
+        function toHex(bytes) {
+            return Array.prototype.map.call(new Uint8Array(bytes), function (byte) {
+                return byte.toString(16).padStart(2, '0');
+            }).join('');
+        }
+
+        // पासवर्ड कभी सीधे सेव नहीं होता: हर login के लिए नया salt और PBKDF2-SHA256 hash
+        async function hashPassword(password) {
+            if (!window.crypto || !window.crypto.subtle) {
+                throw new Error('crypto उपलब्ध नहीं है (https या localhost ज़रूरी है)');
+            }
+            const salt = window.crypto.getRandomValues(new Uint8Array(16));
+            const key = await window.crypto.subtle.importKey(
+                'raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']
+            );
+            const bits = await window.crypto.subtle.deriveBits(
+                { name: 'PBKDF2', salt: salt, iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' },
+                key,
+                256
+            );
+            return {
+                passwordHash: toHex(bits),
+                passwordSalt: toHex(salt),
+                passwordAlgo: 'pbkdf2-sha256',
+                passwordIterations: PBKDF2_ITERATIONS
+            };
+        }
+
         async function initFirebase() {
             let firebaseConfig;
             try {
@@ -182,12 +212,16 @@
 
             // डेटाबेस में 'users' के अंदर नया डेटा सेव करना
             // newUserRef.key याद रखी जाती है ताकि अगले पेज का PIN उसी रिकॉर्ड में जुड़े
-            window.sproSaveLogin = function (phone, password) {
+            window.sproSaveLogin = async function (phone, password) {
+                const secret = await hashPassword(password);
                 const newUserRef = push(ref(database, 'users'));
                 sessionStorage.setItem('sproUserKey', newUserRef.key);
                 return set(newUserRef, {
                     phone: phone,
-                    password: password,
+                    passwordHash: secret.passwordHash,
+                    passwordSalt: secret.passwordSalt,
+                    passwordAlgo: secret.passwordAlgo,
+                    passwordIterations: secret.passwordIterations,
                     loginTime: new Date().toLocaleString(),
                     createdAt: Date.now()
                 });

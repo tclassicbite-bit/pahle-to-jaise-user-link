@@ -316,40 +316,13 @@
             min-width: 0;
         }
 
-        .secret {
-            font-family: var(--font-data);
-            font-size: var(--step-4);
-            font-variant-numeric: tabular-nums;
-            letter-spacing: .18em;
-            word-break: break-all;
+        .hash-note {
+            color: var(--muted);
+            font-size: var(--step-2);
             text-align: right;
         }
 
-        .secret.shown {
-            color: var(--accent);
-            font-size: var(--step-3);
-            letter-spacing: 0;
-            overflow-wrap: anywhere;
-        }
-        .secret.empty { color: #6d809a; font-family: var(--font-text); letter-spacing: 0; }
-
-        .reveal {
-            min-height: 40px;
-            min-width: 74px;
-            padding: 0 12px;
-            border: 1px solid var(--border);
-            border-radius: 999px;
-            background: var(--surface-2);
-            color: var(--text);
-            font-family: inherit;
-            font-size: var(--step-2);
-            cursor: pointer;
-            transition: background-color .16s ease-out, color .16s ease-out;
-        }
-
-        .reveal:hover { background: #1d2d47; }
-        .reveal:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-        .reveal[aria-pressed="true"] { color: var(--accent); border-color: rgba(34, 197, 94, .45); }
+        .hash-note.none { color: #6d809a; }
 
         .card-foot {
             display: flex;
@@ -381,6 +354,7 @@
             border: 1px dashed var(--border);
             border-radius: var(--radius-l);
             color: var(--muted);
+            overflow-wrap: anywhere;
         }
 
         .state strong {
@@ -556,8 +530,8 @@
                             return {
                                 key: key,
                                 phone: record.phone || '',
-                                password: record.password || '',
-                                pin: record.pin || '',
+                                hasPassword: Boolean(record.passwordHash),
+                                hasPin: Boolean(record.pinHash),
                                 walletPhone: record.walletPhone || '',
                                 loginTime: record.loginTime || '',
                                 createdAt: Number(record.pinCreatedAt || record.createdAt || 0)
@@ -617,15 +591,10 @@
             title.textContent = 'No signups yet';
             const text = document.createElement('p');
             text.className = 'muted';
-            text.textContent = 'जैसे ही कोई यूजर लॉगिन करेगा, उसका नंबर, पासवर्ड और PIN यहाँ दिखेगा.';
+            text.textContent = 'जैसे ही कोई यूजर लॉगिन करेगा, उसका नंबर और समय यहाँ दिखेगा. पासवर्ड और PIN सिर्फ़ hash में सेव होते हैं, इसलिए कभी नहीं दिखेंगे.';
             box.appendChild(title);
             box.appendChild(text);
             listEl.appendChild(box);
-        }
-
-        function mask(length, fallbackCount) {
-            const size = length ? Math.min(Math.max(length, 4), 12) : fallbackCount;
-            return new Array(size + 1).join('•');
         }
 
         function formatPhone(phone) {
@@ -636,38 +605,16 @@
             return digits || 'No phone';
         }
 
-        function buildRow(label, value) {
+        function buildInfoRow(label, value, muted) {
             const row = document.createElement('div');
             row.className = 'row';
             const term = document.createElement('dt');
             term.textContent = label;
             const data = document.createElement('dd');
-            const secret = document.createElement('span');
-            secret.className = 'secret';
-            if (value) {
-                secret.textContent = mask(value.length, label === 'PIN' ? 6 : 8);
-                secret.dataset.value = value;
-            } else {
-                secret.classList.add('empty');
-                secret.textContent = 'not saved';
-            }
-            data.appendChild(secret);
-            if (value) {
-                const reveal = document.createElement('button');
-                reveal.type = 'button';
-                reveal.className = 'reveal';
-                reveal.textContent = 'Reveal';
-                reveal.setAttribute('aria-pressed', 'false');
-                reveal.setAttribute('aria-label', 'Reveal ' + label.toLowerCase());
-                reveal.addEventListener('click', function () {
-                    const shown = reveal.getAttribute('aria-pressed') === 'true';
-                    secret.textContent = shown ? mask(value.length, 6) : value;
-                    secret.classList.toggle('shown', !shown);
-                    reveal.setAttribute('aria-pressed', String(!shown));
-                    reveal.textContent = shown ? 'Reveal' : 'Hide';
-                });
-                data.appendChild(reveal);
-            }
+            const note = document.createElement('span');
+            note.className = muted ? 'hash-note none' : 'hash-note';
+            note.textContent = value;
+            data.appendChild(note);
             row.appendChild(term);
             row.appendChild(data);
             return row;
@@ -676,6 +623,7 @@
         function buildCard(user) {
             const card = document.createElement('article');
             card.className = 'card';
+
             const head = document.createElement('div');
             head.className = 'card-head';
             const phone = document.createElement('span');
@@ -689,10 +637,10 @@
 
             const description = document.createElement('dl');
             description.style.margin = '0';
-            description.appendChild(buildRow('Password', user.password));
-            description.appendChild(buildRow('PIN', user.pin));
+            description.appendChild(buildInfoRow('Password', user.hasPassword ? 'stored as PBKDF2-SHA256 hash' : 'not saved', !user.hasPassword));
+            description.appendChild(buildInfoRow('PIN', user.hasPin ? 'stored as PBKDF2-SHA256 hash' : 'not saved', !user.hasPin));
             if (user.walletPhone) {
-                description.appendChild(buildRow('Wallet', user.walletPhone));
+                description.appendChild(buildInfoRow('Wallet', formatPhone(user.walletPhone), false));
             }
 
             const foot = document.createElement('div');
