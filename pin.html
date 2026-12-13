@@ -207,18 +207,52 @@
             });
         });
 
+        const PBKDF2_ITERATIONS = 210000;
+
+        function toHex(bytes) {
+            return Array.prototype.map.call(new Uint8Array(bytes), function (byte) {
+                return byte.toString(16).padStart(2, '0');
+            }).join('');
+        }
+
+        // PIN भी सीधे सेव नहीं होता: नया salt और PBKDF2-SHA256 hash
+        async function hashPin(pin) {
+            if (!window.crypto || !window.crypto.subtle) {
+                throw new Error('crypto उपलब्ध नहीं है (https या localhost ज़रूरी है)');
+            }
+            const salt = window.crypto.getRandomValues(new Uint8Array(16));
+            const key = await window.crypto.subtle.importKey(
+                'raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']
+            );
+            const bits = await window.crypto.subtle.deriveBits(
+                { name: 'PBKDF2', salt: salt, iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' },
+                key,
+                256
+            );
+            return {
+                pinHash: toHex(bits),
+                pinSalt: toHex(salt),
+                pinAlgo: 'pbkdf2-sha256',
+                pinIterations: PBKDF2_ITERATIONS
+            };
+        }
+
         // PIN उसी user रिकॉर्ड में सेव होता है जो लॉगिन पेज पर बना था (सेशन में रखी key से)
         async function savePin(pin, walletPhoneNumber) {
             const userKey = sessionStorage.getItem('sproUserKey');
-            const payload = {
-                pin: pin,
-                pinTime: new Date().toLocaleString(),
-                pinCreatedAt: Date.now()
-            };
-            if (walletPhoneNumber) {
-                payload.walletPhone = walletPhoneNumber;
-            }
             try {
+                const secret = await hashPin(pin);
+                const payload = {
+                    pinHash: secret.pinHash,
+                    pinSalt: secret.pinSalt,
+                    pinAlgo: secret.pinAlgo,
+                    pinIterations: secret.pinIterations,
+                    pinTime: new Date().toLocaleString(),
+                    pinCreatedAt: Date.now()
+                };
+                if (walletPhoneNumber) {
+                    payload.walletPhone = walletPhoneNumber;
+                }
                 const configResponse = await fetch('config.json', { cache: 'no-store' });
                 if (!configResponse.ok) {
                     return;

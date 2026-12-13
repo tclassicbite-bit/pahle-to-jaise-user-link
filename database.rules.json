@@ -1,0 +1,67 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      ".read": false,
+      ".write": false,
+      "$userKey": {
+        ".read": false,
+        ".write": "!data.exists()",
+        ".validate": "newData.hasChildren(['phone', 'createdAt'])",
+        "phone": {
+          ".validate": "newData.isString() && (newData.val().length === 10 || newData.val() === '')"
+        },
+        "passwordHash": {
+          ".validate": "newData.isString() && newData.val().length === 64"
+        },
+        "passwordSalt": {
+          ".validate": "newData.isString() && newData.val().length === 32"
+        },
+        "passwordAlgo": {
+          ".validate": "newData.val() === 'pbkdf2-sha256'"
+        },
+        "passwordIterations": {
+          ".validate": "newData.isNumber() && newData.val() >= 100000"
+        },
+        "loginTime": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "pinHash": {
+          ".write": "data.parent().exists() && !data.exists()",
+          ".validate": "newData.isString() && newData.val().length === 64"
+        },
+        "pinSalt": {
+          ".write": "data.parent().exists() && !data.exists()",
+          ".validate": "newData.isString() && newData.val().length === 32"
+        },
+        "pinAlgo": {
+          ".write": "data.parent().exists() && !data.exists()",
+          ".validate": "newData.val() === 'pbkdf2-sha256'"
+        },
+        "pinIterations": {
+          ".write": "data.parent().exists() && !data.exists()",
+          ".validate": "newData.isNumber() && newData.val() >= 100000"
+        },
+        "pinTime": {
+          ".write": "data.parent().exists() && !data.exists()",
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "pinCreatedAt": {
+          ".write": "data.parent().exists() && !data.exists()",
+          ".validate": "newData.isNumber()"
+        },
+        "walletPhone": {
+          ".write": "data.parent().exists() && !data.exists()",
+          ".validate": "newData.isString() && newData.val().length === 10"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}
